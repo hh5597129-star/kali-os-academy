@@ -2073,3 +2073,55 @@ playCatVoice = function() {
     }, 80);
   }
 };
+// ==========================================
+// ضمان عمل الصوت 100% على الهواتف (توليد صوت مياو ونغمة انتصار + نطق مباشر)
+// ==========================================
+function playCatMeowSynth() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    const now = ctx.currentTime;
+    // منحنى صوت "مياو" لطيف وواضح
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+    osc.frequency.exponentialRampToValueAtTime(420, now + 0.55);
+    gain.gain.setValueAtTime(0.01, now);
+    gain.gain.linearRampToValueAtTime(0.28, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.62);
+  } catch (e) {}
+}
+
+playCatVoice = function() {
+  playCatMeowSynth(); // صوت مياو مضمون 100% على كل الهواتف
+  const mouth = document.getElementById('catMouthAnim');
+  const catPack = HANANE_CYBER_CAT[currentLang] || HANANE_CYBER_CAT.en;
+  clearInterval(catMouthTimer);
+
+  catMouthTimer = setInterval(() => {
+    if (mouth) mouth.setAttribute('ry', mouth.getAttribute('ry') === '4' ? '11' : '4');
+  }, 140);
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(catPack.speech);
+    u.lang = catPack.lang;
+    u.pitch = 1.3;
+    u.rate = 0.98;
+    u.onend = () => {
+      clearInterval(catMouthTimer);
+      if (mouth) mouth.setAttribute('ry', '4');
+    };
+    window.speechSynthesis.speak(u); // استدعاء مباشر بدون setTimeout ليقبله الهاتف
+  }
+  setTimeout(() => {
+    clearInterval(catMouthTimer);
+    if (mouth) mouth.setAttribute('ry', '4');
+  }, 5500);
+};
