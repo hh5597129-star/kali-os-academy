@@ -1896,3 +1896,180 @@ changeLanguage = function(lang) {
 };
 
 updateVoiceHowToNote();
+// ==========================================
+// المفاجأة الختامية الحصرية: مفرقعات سيبرانية + القط الناطق برسالة حنان (6 لغات)
+// ==========================================
+const HANANE_CYBER_CAT = {
+  ar: {
+    lang: "ar-SA",
+    speech: "مياو! مفاجأة! أهلاً بك يا بطل في نادي الخريجين! أنا القط المساعد لصديقتكم حنان، مطوّرة أكاديمية KALI-OS. حنان تقول لكم: لا تخافوا من البدايات الصعبة، فكل خبير أمن سيبراني كان يوماً مبتدئاً مثلكم. استمروا، جربوا، ولا تستسلموا أبداً.. المستقبل ينتظركم! مياو!"
+  },
+  en: {
+    lang: "en-US",
+    speech: "Meow! Surprise! Welcome to the Elite Graduates Club! I am the assistant cat of Hanane, the creator of KALI-OS Academy. Hanane wants to tell you: Never fear difficult beginnings—every cybersecurity expert was once a beginner just like you. Keep practicing, stay curious, and never give up! Meow!"
+  },
+  fr: {
+    lang: "fr-FR",
+    speech: "Miaou ! Surprise ! Bienvenue dans le club des diplômés ! Je suis le chat assistant de Hanane, créatrice de KALI-OS Academy. Hanane vous dit : N'ayez pas peur des débuts difficiles, chaque expert en cybersécurité a commencé un jour comme vous. Continuez et n'abandonnez jamais ! Miaou !"
+  },
+  es: {
+    lang: "es-ES",
+    speech: "¡Miau! ¡Sorpresa! ¡Bienvenido al club de graduados! Soy el gato asistente de Hanane, creadora de KALI-OS Academy. Hanane te dice: Nunca temas a los comienzos difíciles, todo experto en ciberseguridad fue principiante alguna vez. ¡Sigue practicando y nunca te rindas! ¡Miau!"
+  },
+  ru: {
+    lang: "ru-RU",
+    speech: "Мяу! Сюрприз! Добро пожаловать в клуб выпускников! Я кот-помощник Ханан, создательницы этой платформы. Ханан передает вам: не бойтесь трудного начала — каждый эксперт по кибербезопасности когда-то был новичком. Продолжайте учиться и никогда не сдавайтесь! Мяу!"
+  },
+  zh: {
+    lang: "zh-CN",
+    speech: "喵！惊喜彩蛋！欢迎加入精英毕业生俱乐部！我是 KALI-OS 学院创始人 Hanane 的猫咪助手。Hanane 想对你们说：不要害怕艰难的开始，每一位网络安全专家都曾像你们一样从零起步。坚持练习，永不放弃，未来的网络世界属于你们！喵！"
+  }
+};
+
+function launchCyberConfetti() {
+  const emojis = ['🎉', '✨', '💎', '🐉', '🚀', '🛡️', '💜'];
+  for (let i = 0; i < 38; i++) {
+    const span = document.createElement('span');
+    span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    span.style.cssText = `position:fixed; left:${Math.random()*100}vw; top:-30px; font-size:${18 + Math.random()*16}px; z-index:2500; pointer-events:none; transition: transform 2.4s ease-in, opacity 2.4s;`;
+    document.body.appendChild(span);
+    requestAnimationFrame(() => {
+      span.style.transform = `translateY(105vh) rotate(${Math.random()*720}deg)`;
+      span.style.opacity = '0';
+    });
+    setTimeout(() => span.remove(), 2500);
+  }
+}
+
+function summonTalkingCyberCat() {
+  launchCyberConfetti();
+  let modal = document.getElementById('cyberCatModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'cyberCatModal';
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(3,6,14,0.88);backdrop-filter:blur(8px);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;";
+    document.body.appendChild(modal);
+  }
+
+  const catPack = HANANE_CYBER_CAT[currentLang] || HANANE_CYBER_CAT.en;
+  modal.style.display = 'flex';
+  modal.innerHTML = `
+    <div style="background:linear-gradient(145deg,#0f172a,#1e1b4b);border:2px solid #f472b6;border-radius:22px;max-width:450px;width:100%;padding:24px;text-align:center;box-shadow:0 0 45px rgba(244,114,182,0.45);">
+      <div style="color:#f472b6;font-weight:800;font-size:0.92rem;margin-bottom:8px;">🎁 EXCLUSIVE SURPRISE • HANANE'S CYBER-CAT</div>
+      
+      <svg viewBox="0 0 200 180" style="width:165px;height:150px;margin:0 auto;display:block;">
+        <polygon points="45,65 35,15 80,45" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+        <polygon points="155,65 165,15 120,45" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+        <ellipse cx="100" cy="100" rx="65" ry="55" fill="#0f172a" stroke="#a855f7" stroke-width="4"/>
+        <rect x="52" y="75" width="40" height="24" rx="6" fill="#052e16" stroke="#10b981" stroke-width="3"/>
+        <rect x="108" y="75" width="40" height="24" rx="6" fill="#052e16" stroke="#10b981" stroke-width="3"/>
+        <line x1="92" y1="87" x2="108" y2="87" stroke="#10b981" stroke-width="3"/>
+        <circle cx="72" cy="87" r="5" fill="#34d399"/>
+        <circle cx="128" cy="87" r="5" fill="#34d399"/>
+        <polygon points="95,108 105,108 100,115" fill="#f472b6"/>
+        <ellipse id="catMouthAnim" cx="100" cy="128" rx="12" ry="4" fill="#fb7185"/>
+        <line x1="25" y1="105" x2="55" y2="110" stroke="#38bdf8" stroke-width="2"/>
+        <line x1="25" y1="120" x2="55" y2="118" stroke="#38bdf8" stroke-width="2"/>
+        <line x1="175" y1="105" x2="145" y2="110" stroke="#38bdf8" stroke-width="2"/>
+        <line x1="175" y1="120" x2="145" y2="118" stroke="#38bdf8" stroke-width="2"/>
+      </svg>
+
+      <p style="color:#f8fafc;font-size:0.94rem;line-height:1.65;margin:12px 0;background:rgba(255,255,255,0.06);padding:12px;border-radius:12px;">
+        "${catPack.speech}"
+      </p>
+
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;">
+        <button class="launch-btn" style="padding:10px 16px;font-size:0.88rem;" onclick="playCatVoice()">🔊 Replay</button>
+        <button class="mode-btn" style="padding:10px 16px;" onclick="closeCyberCat()">✖ Close</button>
+      </div>
+    </div>
+  `;
+  playCatVoice();
+}
+
+let catMouthTimer = null;
+function playCatVoice() {
+  const mouth = document.getElementById('catMouthAnim');
+  const catPack = HANANE_CYBER_CAT[currentLang] || HANANE_CYBER_CAT.en;
+  clearInterval(catMouthTimer);
+
+  catMouthTimer = setInterval(() => {
+    if (mouth) mouth.setAttribute('ry', mouth.getAttribute('ry') === '4' ? '11' : '4');
+  }, 140);
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(catPack.speech);
+    u.lang = catPack.lang;
+    u.pitch = 1.4;
+    u.rate = 1.0;
+    u.onend = () => {
+      clearInterval(catMouthTimer);
+      if (mouth) mouth.setAttribute('ry', '4');
+    };
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function closeCyberCat() {
+  clearInterval(catMouthTimer);
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  const m = document.getElementById('cyberCatModal');
+  if (m) m.style.display = 'none';
+}
+
+(function bindExclusiveEndSurprise() {
+  const closeCertBtn = document.querySelector('#certOverlay .mode-btn');
+  if (closeCertBtn) {
+    closeCertBtn.addEventListener('click', () => {
+      setTimeout(summonTalkingCyberCat, 350);
+    });
+  }
+})();
+// ==========================================
+// إصلاح تفعيل الصوت والنطق على متصفحات الهواتف (Mobile Audio & TTS Fix)
+// ==========================================
+document.addEventListener('touchstart', function unlockMobileAudio() {
+  try {
+    if (typeof audioCtx !== 'undefined' && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+    }
+  } catch (e) {}
+}, { once: true });
+
+// تحسين نطق القط الهاكر على الهاتف ليعمل بوضوح مع زر Replay أو لمس القط
+const origPlayCatMobile = playCatVoice;
+playCatVoice = function() {
+  try {
+    if (typeof audioCtx !== 'undefined' && audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+
+  const mouth = document.getElementById('catMouthAnim');
+  const catPack = HANANE_CYBER_CAT[currentLang] || HANANE_CYBER_CAT.en;
+  clearInterval(catMouthTimer);
+
+  catMouthTimer = setInterval(() => {
+    if (mouth) mouth.setAttribute('ry', mouth.getAttribute('ry') === '4' ? '11' : '4');
+  }, 140);
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    setTimeout(() => {
+      const u = new SpeechSynthesisUtterance(catPack.speech);
+      u.lang = catPack.lang;
+      const voices = window.speechSynthesis.getVoices();
+      const matched = voices.find(v => v.lang.toLowerCase().startsWith(currentLang));
+      if (matched) u.voice = matched;
+      u.pitch = 1.35;
+      u.rate = 0.98;
+      u.onend = () => {
+        clearInterval(catMouthTimer);
+        if (mouth) mouth.setAttribute('ry', '4');
+      };
+      window.speechSynthesis.speak(u);
+    }, 80);
+  }
+};
