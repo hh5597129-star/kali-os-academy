@@ -2125,3 +2125,136 @@ playCatVoice = function() {
     if (mouth) mouth.setAttribute('ry', '4');
   }, 5500);
 };
+// ==========================================
+// مختبر الفحص الجنائي البصري التفاعلي (Interactive Motherboard & Packet Tracer)
+// ==========================================
+const FORENSICS_NODES = [
+  { id: "cpu", x: 180, y: 110, w: 90, h: 90, label: "CPU CORE", status: "CLEAN", color: "#10b981",
+    detail: { ar: "المعالج المركزي: الأداء مستقر (38°C). لا توجد تعليمات مشبوهة في السجلات.", en: "CPU Core: Stable (38°C). No unauthorized instructions in registers." } },
+  { id: "ram", x: 330, y: 65, w: 130, h: 45, label: "DDR5 RAM", status: "WARNING", color: "#f59e0b",
+    detail: { ar: "تنبيه الذاكرة: تم رصد حقن برمجي مخفي (Memory Injection) في العنوان 0x004F8A!", en: "Memory Alert: Hidden payload injection detected at address 0x004F8A!" } },
+  { id: "nic", x: 330, y: 155, w: 130, h: 55, label: "NET-NIC 10G", status: "BREACH", color: "#ef4444",
+    detail: { ar: "🚨 مصدر الاختراق: المنفذ 4444 مفتوح ويسرّب البيانات إلى خادم خارجي (185.220.101.9)!", en: "🚨 BREACH SOURCE: Port 4444 open, exfiltrating data to C2 IP (185.220.101.9)!" } },
+  { id: "ssd", x: 60, y: 130, w: 80, h: 70, label: "NVMe SSD", status: "CLEAN", color: "#10b981",
+    detail: { ar: "وحدة التخزين: التشفير سليم وملفات النظام الأساسية محمية.", en: "NVMe Storage: Encryption intact, core OS files verified." } }
+];
+
+function openForensicsLabModal() {
+  let modal = document.getElementById('forensicsModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'forensicsModal';
+    modal.style.cssText = "position:fixed; inset:0; z-index:9999; background:rgba(2,6,23,0.94); backdrop-filter:blur(14px); display:flex; align-items:center; justify-content:center; padding:16px;";
+    document.body.appendChild(modal);
+  }
+  modal.style.display = 'flex';
+  modal.innerHTML = `
+    <div style="background:linear-gradient(145deg,#0b1120,#0f172a); border:1px solid rgba(56,189,248,0.4); border-radius:22px; max-width:740px; width:100%; padding:22px; color:#f8fafc; box-shadow:0 20px 60px rgba(0,0,0,0.8);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <span style="font-size:0.75rem; color:#38bdf8; letter-spacing:2px; font-weight:800;">HARDWARE FORENSICS ENGINE v2.0</span>
+          <h2 style="margin:2px 0 0; font-size:1.25rem;">🔬 فحص اللوحة الأم وتتبع تسريب البيانات</h2>
+        </div>
+        <button onclick="document.getElementById('forensicsModal').style.display='none'" style="background:rgba(239,68,68,0.2); border:1px solid #ef4444; color:#fca5a5; border-radius:10px; padding:6px 14px; cursor:pointer; font-weight:bold;">✕ إغلاق</button>
+      </div>
+      <div style="background:#030712; border:1px solid #1e293b; border-radius:16px; padding:10px; margin-bottom:14px; overflow-x:auto;">
+        <svg viewBox="0 0 520 260" style="width:100%; min-width:440px; height:auto; display:block;">
+          <rect x="20" y="20" width="480" height="220" rx="14" fill="#06121e" stroke="#1e3a5f" stroke-width="2"/>
+          <path d="M140 165 H180 M270 130 H330 M270 180 H330" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4">
+            <animate attributeName="stroke-dashoffset" from="20" to="0" dur="1s" repeatCount="indefinite"/>
+          </path>
+          <path d="M460 182 H500" stroke="#ef4444" stroke-width="3" stroke-dasharray="5 3">
+            <animate attributeName="stroke-dashoffset" from="16" to="0" dur="0.5s" repeatCount="indefinite"/>
+          </path>
+          ${FORENSICS_NODES.map((n, i) => `
+            <g onclick="inspectBoardNode(${i})" style="cursor:pointer;">
+              <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="#0f172a" stroke="${n.color}" stroke-width="2.5"/>
+              <text x="${n.x + n.w/2}" y="${n.y + n.h/2 + 4}" fill="#f8fafc" font-size="11" font-family="monospace" font-weight="bold" text-anchor="middle">${n.label}</text>
+            </g>
+          `).join('')}
+        </svg>
+      </div>
+      <div id="forensicTagOutput" style="background:rgba(15,23,42,0.9); border-right:4px solid #38bdf8; padding:14px 18px; border-radius:12px; font-size:0.92rem; line-height:1.6;">
+        💡 اضغط على أي شريحة داخل اللوحة الأم أعلاه لتتبع مسار البيانات واكتشاف مكان تسريب المعلومات!
+      </div>
+    </div>
+  `;
+}
+
+function inspectBoardNode(i) {
+  const n = FORENSICS_NODES[i];
+  const lang = typeof currentLang !== 'undefined' && currentLang === 'ar' ? 'ar' : 'en';
+  const out = document.getElementById('forensicTagOutput');
+  out.style.borderRightColor = n.color;
+  out.innerHTML = `<strong style="color:${n.color};">[${n.label} — ${n.status}]</strong><br>${n.detail[lang]}`;
+  if (n.status === 'BREACH' && !breachFoundRewarded) {
+    breachFoundRewarded = true;
+    if (typeof gems !== 'undefined') { gems += 150; if (typeof updateStats === 'function') updateStats(); }
+    out.innerHTML += `<div style="margin-top:8px; color:#fde047; font-weight:bold;">🎉 تم تحديد ثغرة التسريب بنجاح! (+150 جوهرة)</div>`;
+  }
+}
+window.addEventListener('DOMContentLoaded', injectForensicsLab);
+setTimeout(injectForensicsLab, 800);
+let breachFoundRewarded = false;
+function injectForensicsLab() {
+  const navBar = document.querySelector('.top-controls') || document.querySelector('header');
+  if (navBar && !document.getElementById('openForensicsBtn')) {
+    const btn = document.createElement('button');
+    btn.id = 'openForensicsBtn';
+    btn.className = 'cyber-btn';
+    btn.style.cssText = "background: linear-gradient(135deg, #0ea5e9, #6366f1); color:#fff; border:none; font-weight:800;";
+    btn.innerHTML = "🔬 Forensics Lab";
+    btn.onclick = openForensicsLabModal;
+    navBar.appendChild(btn);
+  }
+}
+window.addEventListener('DOMContentLoaded', injectForensicsLab);
+setTimeout(injectForensicsLab, 500);
+// ==========================================
+// ربط الدردشة النصية بشبكة لحظية مباشرة بين الأجهزة (Gun.js Real-Time P2P Sync)
+// ==========================================
+(function enableLiveMultiplayerChat() {
+  const s = document.createElement('script');
+  s.src = "https://jsdelivr.net";
+  s.onload = () => {
+    const gun = Gun(['https://herokuapp.com', 'https://peer.ooo']);
+    const chatRoom = gun.get('hanane-kali-os-squad-room-v5');
+    const seenIds = new Set();
+
+    const chatBox = document.getElementById('chatMessages') || document.querySelector('.chat-messages, #squadChatBox');
+    const chatInput = document.getElementById('chatInput') || document.querySelector('input[placeholder*="رسالتك"], input[placeholder*="message"]');
+    const sendBtn = chatInput ? chatInput.parentElement.querySelector('button') : null;
+
+    if (!chatBox || !chatInput || !sendBtn) return;
+
+    function renderIncomingMsg(data, id) {
+      if (!data || !data.text || seenIds.has(id)) return;
+      seenIds.add(id);
+      const div = document.createElement('div');
+      div.style.cssText = "background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); padding:10px 14px; border-radius:12px; margin-bottom:8px; color:#f8fafc;";
+      div.innerHTML = `<strong style="color:#34d399;">🐉 ${data.sender || 'Agent'}:</strong> <span>${data.text}</span>`;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // استقبال الرسائل من أي جهاز آخر فوراً
+    chatRoom.map().on((data, id) => renderIncomingMsg(data, id));
+
+    // استبدال زر الإرسال ليرسل الرسالة إلى السحابة المشتركة
+    const newBtn = sendBtn.cloneNode(true);
+    sendBtn.parentNode.replaceChild(newBtn, sendBtn);
+
+    function sendLiveMessage() {
+      const txt = chatInput.value.trim();
+      if (!txt) return;
+      const userRank = document.querySelector('.rank-badge')?.textContent?.split('•')[0]?.trim() || "Agent Hanane";
+      const msgId = Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      chatRoom.get(msgId).put({ sender: userRank, text: txt, time: Date.now() });
+      chatInput.value = "";
+    }
+
+    newBtn.addEventListener('click', sendLiveMessage);
+    chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendLiveMessage(); } });
+  };
+  document.head.appendChild(s);
+})();
