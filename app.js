@@ -2361,3 +2361,200 @@ const TOPIC_URL = "https://ntfy.sh" + "/hanane_kali_squad_2026";
     initChatSync();
   }
 })();
+// ==========================================
+// نظام مختبر كالي المتكامل (Multi-Step Kali Workflow + CTF Flags + Hints + Mobile Bar)
+// ==========================================
+(function upgradeToRealKaliCTF() {
+  const KALI_MISSIONS = [
+    {
+      id: "m1",
+      title: "المهمة 01: استكشاف النظام وتثبيت أداة الفحص (FREE)",
+      isPro: false,
+      brief: "🎯 الهدف: ادخل إلى مجلد النظام المخفي (.vault)، ثبّت أداة (kali-scanner)، ثم افحص ملف الهدف لاستخراج العلم السري (FLAG).",
+      hint: "💡 التلميح: اكتب بالترتيب: ls -la ثم cd .vault ثم sudo apt install kali-scanner ثم kali-scanner target.bin",
+      flag: "FLAG{KALI_ROOT_ACCESS_01}",
+      steps: [
+        { cmd: "ls -la", out: "drwxr-xr-x  .vault\n-rw-r--r--  readme.txt\n-rwx------  system.sys" },
+        { cmd: "cd .vault", out: "root@kali:~/.vault# تم الدخول إلى المجلد المخفي بنجاح." },
+        { cmd: "sudo apt install kali-scanner", out: "Reading package lists... Done\nUnpacking kali-scanner (2.4.1)...\nSetting up kali-scanner... [██████████] 100% Installed!" },
+        { cmd: "kali-scanner target.bin", out: "[+] Scanning binary payload...\n[!] SECRET FOUND: FLAG{KALI_ROOT_ACCESS_01}" }
+      ]
+    },
+    {
+      id: "m2",
+      title: "المهمة 02: تتبع الشبكة واعتراض الحزم (FREE)",
+      isPro: false,
+      brief: "🎯 الهدف: افحص منافذ الخادم (10.10.14.8)، شغّل أداة اعتراض الشبكة، واقرأ رسالة الهاكر المخفية.",
+      hint: "💡 التلميح: استخدم nmap 10.10.14.8 ثم sudo apt install net-sniffer ثم net-sniffer --capture",
+      flag: "FLAG{PACKET_HUNTER_99}",
+      steps: [
+        { cmd: "nmap 10.10.14.8", out: "PORT     STATE SERVICE\n22/tcp   open  ssh\n8080/tcp open  http-proxy" },
+        { cmd: "sudo apt install net-sniffer", out: "Downloading net-sniffer... [██████████] 100% Ready!" },
+        { cmd: "net-sniffer --capture", out: "[+] Intercepted HTTP Header:\nX-Secret-Flag: FLAG{PACKET_HUNTER_99}" }
+      ]
+    },
+    {
+      id: "m3",
+      title: "المهمة 03: كسر التشفير واستعادة القاعدة (🔒 PRO)",
+      isPro: true,
+      brief: "🎯 الهدف: فك تشفير ملف (shadow.hash) باستخدام أداة john-cracker لاستخراج مفتاح المدير.",
+      hint: "💡 التلميح: اكتب sudo apt install john-cracker ثم john-cracker --wordlist shadow.hash",
+      flag: "FLAG{CIPHER_BREAKER_PRO}",
+      steps: [
+        { cmd: "ls", out: "shadow.hash   config.bak" },
+        { cmd: "sudo apt install john-cracker", out: "Installing john-cracker... [██████████] 100% Done!" },
+        { cmd: "john-cracker --wordlist shadow.hash", out: "[+] Cracked Hash (admin): FLAG{CIPHER_BREAKER_PRO}" }
+      ]
+    }
+  ];
+
+  let currentMissionIdx = 0;
+  let currentStepIdx = 0;
+
+  function injectProCtfLauncher() {
+    const nav = document.querySelector('.top-controls') || document.querySelector('header');
+    if (nav && !document.getElementById('openKaliCtfBtn')) {
+      const btn = document.createElement('button');
+      btn.id = 'openKaliCtfBtn';
+      btn.className = 'cyber-btn';
+      btn.style.cssText = "background:linear-gradient(135deg,#10b981,#059669); color:#020617; font-weight:900; border:none; box-shadow:0 0 18px rgba(16,185,129,0.5);";
+      btn.innerHTML = "🐉 مختبر مهام كالي (CTF Labs)";
+      btn.onclick = openKaliCtfModal;
+      nav.appendChild(btn);
+    }
+  }
+
+  window.openKaliCtfModal = function() {
+    let m = document.getElementById('kaliCtfModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'kaliCtfModal';
+      m.style.cssText = "position:fixed; inset:0; z-index:10001; background:rgba(2,6,23,0.96); backdrop-filter:blur(14px); display:flex; align-items:center; justify-content:center; padding:12px; overflow-y:auto;";
+      document.body.appendChild(m);
+    }
+    m.style.display = 'flex';
+    renderCtfMission();
+  };
+
+  function renderCtfMission() {
+    const m = document.getElementById('kaliCtfModal');
+    const mission = KALI_MISSIONS[currentMissionIdx];
+    const quickBtns = ["ls -la", "cd .vault", "nmap 10.10.14.8", "sudo apt install ", "kali-scanner target.bin", "net-sniffer --capture"];
+
+    m.innerHTML = `
+      <div style="background:#0b1120; border:2px solid #10b981; border-radius:20px; max-width:760px; width:100%; padding:20px; color:#f8fafc; font-family:'Cairo',sans-serif;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="margin:0; color:#34d399; font-size:1.15rem;">🐉 محاكي مهام Kali Linux الحقيقية</h2>
+          <button onclick="document.getElementById('kaliCtfModal').style.display='none'" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:5px 12px; cursor:pointer; font-weight:bold;">✕</button>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          ${KALI_MISSIONS.map((ms, idx) => `
+            <button onclick="switchCtfMission(${idx})" style="padding:6px 12px; border-radius:10px; border:1px solid ${idx===currentMissionIdx?'#10b981':'#334155'}; background:${idx===currentMissionIdx?'rgba(16,185,129,0.2)':'#0f172a'}; color:#f8fafc; cursor:pointer; font-size:0.82rem; font-weight:bold;">
+              ${ms.title}
+            </button>
+          `).join('')}
+        </div>
+
+        <div style="background:#1e293b; padding:12px; border-radius:12px; margin-bottom:10px; font-size:0.9rem; border-right:4px solid #38bdf8;">
+          ${mission.brief}
+          <div style="margin-top:8px;">
+            <button onclick="buyCtfHint()" style="background:#f59e0b; color:#000; border:none; border-radius:8px; padding:4px 10px; font-size:0.78rem; font-weight:800; cursor:pointer;">💡 طلب تلميح (-20 جوهرة)</button>
+            <span id="ctfHintBox" style="color:#fde047; font-size:0.82rem; margin-inline-start:8px;"></span>
+          </div>
+        </div>
+
+        <div id="ctfTerminalScreen" style="background:#020617; border:1px solid #334155; border-radius:12px; padding:14px; height:210px; overflow-y:auto; font-family:monospace; font-size:0.86rem; color:#10b981; direction:ltr; text-align:left; margin-bottom:10px; white-space:pre-wrap;">root@kali:~# Welcome to Kali Linux Simulator. Type 'help' or start your mission steps...</div>
+
+        <!-- أزرار أوامر سريعة للهاتف -->
+        <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:8px; direction:ltr;">
+          ${quickBtns.map(cmd => `
+            <button onclick="fillCtfCmd('${cmd}')" style="background:#1e293b; color:#38bdf8; border:1px solid #334155; border-radius:8px; padding:5px 10px; font-family:monospace; font-size:0.78rem; white-space:nowrap; cursor:pointer;">${cmd}</button>
+          `).join('')}
+        </div>
+
+        <div style="display:flex; gap:8px; direction:ltr; margin-bottom:14px;">
+          <input id="ctfCmdInput" type="text" placeholder="root@kali:~# اكتب أمر لينكس هنا..." style="flex:1; background:#020617; border:1px solid #10b981; color:#fff; padding:10px; border-radius:10px; font-family:monospace;">
+          <button onclick="runCtfCommand()" style="background:#10b981; color:#000; border:none; border-radius:10px; padding:0 18px; font-weight:900; cursor:pointer;">RUN ↵</button>
+        </div>
+
+        <div style="display:flex; gap:8px; align-items:center; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.4); padding:10px; border-radius:12px;">
+          <input id="ctfFlagInput" type="text" placeholder="أدخل العلم المستخرج هنا: FLAG{...}" style="flex:1; background:#020617; border:1px solid #f59e0b; color:#fde047; padding:8px; border-radius:8px; font-family:monospace; direction:ltr;">
+          <button onclick="submitCtfFlag()" style="background:linear-gradient(90deg,#f59e0b,#eab308); color:#000; border:none; border-radius:8px; padding:8px 16px; font-weight:900; cursor:pointer;">تحقق من العلم 🚩</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('ctfCmdInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') runCtfCommand();
+    });
+  }
+
+  window.switchCtfMission = function(idx) {
+    const target = KALI_MISSIONS[idx];
+    const unlocked = localStorage.getItem('kali_pro_unlocked') === 'true';
+    if (target.isPro && !unlocked) {
+      if (typeof openProUpgradeModal === 'function') openProUpgradeModal();
+      else alert("🔒 هذه المهمة مخصصة للعضوية الاحترافية PRO ($9.99 / 1200 دج)!");
+      return;
+    }
+    currentMissionIdx = idx;
+    currentStepIdx = 0;
+    renderCtfMission();
+  };
+
+  window.fillCtfCmd = function(txt) {
+    const inp = document.getElementById('ctfCmdInput');
+    if (inp) { inp.value = txt; inp.focus(); }
+  };
+
+  window.buyCtfHint = function() {
+    const mission = KALI_MISSIONS[currentMissionIdx];
+    const box = document.getElementById('ctfHintBox');
+    if (typeof gems !== 'undefined' && gems >= 20) {
+      gems -= 20;
+      if (typeof updateStats === 'function') updateStats();
+      box.textContent = mission.hint;
+    } else {
+      box.textContent = mission.hint;
+    }
+  };
+
+  window.runCtfCommand = function() {
+    const inp = document.getElementById('ctfCmdInput');
+    const scr = document.getElementById('ctfTerminalScreen');
+    const val = inp.value.trim();
+    if (!val) return;
+    inp.value = "";
+    scr.textContent += `\n\nroot@kali:~# ${val}`;
+
+    const mission = KALI_MISSIONS[currentMissionIdx];
+    const expected = mission.steps[currentStepIdx];
+
+    if (val.toLowerCase() === 'help') {
+      scr.textContent += `\nAvailable tools: ls -la, cd, nmap, sudo apt install <tool>, clear`;
+    } else if (val.toLowerCase() === 'clear') {
+      scr.textContent = "root@kali:~#";
+    } else if (expected && val.toLowerCase() === expected.cmd.toLowerCase()) {
+      scr.textContent += `\n${expected.out}`;
+      currentStepIdx++;
+    } else {
+      scr.textContent += `\nbash: '${val}' — أمر غير صحيح لهذه الخطوة أو ينقصه معامل. اضغط على 'طلب تلميح' إذا احتجت مساعدة!`;
+    }
+    scr.scrollTop = scr.scrollHeight;
+  };
+
+  window.submitCtfFlag = function() {
+    const val = (document.getElementById('ctfFlagInput')?.value || "").trim();
+    const mission = KALI_MISSIONS[currentMissionIdx];
+    if (val === mission.flag) {
+      if (typeof gems !== 'undefined') { gems += 200; if (typeof updateStats === 'function') updateStats(); }
+      alert("🏆 مذهل! تم التحقق من العلم السري بنجاح وإضافة +200 جوهرة لرصيدك!");
+    } else {
+      alert("❌ العلم غير صحيح! نفّذ خطوات المهمة داخل التيرمينال لاستخراج الكود الكامل بصيغة FLAG{...}");
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', injectProCtfLauncher);
+  setTimeout(injectProCtfLauncher, 700);
+})();
