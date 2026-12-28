@@ -2258,3 +2258,106 @@ setTimeout(injectForensicsLab, 500);
   };
   document.head.appendChild(s);
 })();
+// ==========================================
+// تحسين جودة صوت الميكروفون ومنع الصدى والصفير نهائياً (Commercial Audio Polish)
+// ==========================================
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  const originalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+  navigator.mediaDevices.getUserMedia = function(constraints) {
+    if (constraints && constraints.audio) {
+      const audioSettings = typeof constraints.audio === 'object' ? constraints.audio : {};
+      constraints.audio = {
+        ...audioSettings,
+        echoCancellation: true,   // إلغاء الصدى تلقائياً حتى لو كان الجهازان قريبين
+        noiseSuppression: true,   // تنقية الضوضاء الخلفية والتشويش
+        autoGainControl: true     // موازنة مستوى الصوت ليكون طبيعياً وواضحاً
+      };
+    }
+    return originalGetUserMedia(constraints);
+  };
+}
+
+// منع سماع المستخدم لصوته نفسه (تجنب الحلقة الصوتية المزعجة)
+document.addEventListener('click', () => {
+  document.querySelectorAll('audio, video').forEach(mediaEl => {
+    if (mediaEl.id && (mediaEl.id.toLowerCase().includes('local') || mediaEl.id.toLowerCase().includes('self'))) {
+      mediaEl.muted = true;
+      mediaEl.volume = 0;
+    }
+  });
+});
+// ==========================================
+// ربط الدردشة النصية اللحظية المضمونة 100% بين الحاسوب والهاتف (ntfy Real-Time Sync)
+// ==========================================
+(function enableInstantCloudChat() {
+const TOPIC_URL = "https://ntfy.sh" + "/hanane_kali_squad_2026";
+  const seenMsgIds = new Set();
+
+  function initChatSync() {
+    const chatBox = document.getElementById('chatMessages') || document.querySelector('.chat-messages, #squadChatBox');
+    const chatInput = document.getElementById('chatInput') || document.querySelector('input[placeholder*="رسالتك"], input[placeholder*="message"]');
+    const sendBtn = chatInput ? chatInput.parentElement.querySelector('button') : null;
+
+    if (!chatBox || !chatInput || !sendBtn) return;
+
+    function appendCloudMsg(payload) {
+      if (!payload || !payload.text || seenMsgIds.has(payload.id)) return;
+      seenMsgIds.add(payload.id);
+      const div = document.createElement('div');
+      div.style.cssText = "background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.4); padding:10px 14px; border-radius:12px; margin-bottom:8px; color:#f8fafc;";
+      div.innerHTML = `<strong style="color:#34d399;">🐉 ${payload.sender}:</strong> <span>${payload.text}</span>`;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    const eventSource = new EventSource(`${TOPIC_URL}/sse?since=10m`);
+    eventSource.onmessage = (event) => {
+      try {
+        const packet = JSON.parse(event.data);
+        if (packet.event === "message" && packet.message) {
+          const payload = JSON.parse(packet.message);
+          appendCloudMsg(payload);
+        }
+      } catch (e) {}
+    };
+
+    const freshBtn = sendBtn.cloneNode(true);
+    sendBtn.parentNode.replaceChild(freshBtn, sendBtn);
+
+    async function dispatchCloudMsg() {
+      const txt = chatInput.value.trim();
+      if (!txt) return;
+      const senderName = document.querySelector('.rank-badge')?.textContent?.split('•')[0]?.trim() || "Cyber Agent";
+      const payload = {
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        sender: senderName,
+        text: txt
+      };
+      chatInput.value = "";
+      appendCloudMsg(payload);
+
+      try {
+        await fetch(TOPIC_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.error("Chat sync error:", err);
+      }
+    }
+
+    freshBtn.addEventListener('click', dispatchCloudMsg);
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        dispatchCloudMsg();
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initChatSync);
+  } else {
+    initChatSync();
+  }
+})();
