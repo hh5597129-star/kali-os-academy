@@ -2362,199 +2362,267 @@ const TOPIC_URL = "https://ntfy.sh" + "/hanane_kali_squad_2026";
   }
 })();
 // ==========================================
-// نظام مختبر كالي المتكامل (Multi-Step Kali Workflow + CTF Flags + Hints + Mobile Bar)
+// مختبر كالي للمحترفين بـ 6 لغات + وضع التحدي الصعب بدون نسخ جاهز (Hardcore Kali Pro)
 // ==========================================
-(function upgradeToRealKaliCTF() {
-  const KALI_MISSIONS = [
+(function enableHardcoreMultilingualKali() {
+  const CTF_I18N = {
+    ar: {
+      btn: "🐉 مختبر المحترفين (CTF)",
+      title: "🐉 مختبر الاختراق المتقدم — وضع المحترفين (Hardcore)",
+      hintBtn: "💡 تلميح مشفر (-30 جوهرة)",
+      run: "تنفيذ ↵",
+      flagPh: "أدخل العلم السري المستخرج: FLAG{...}",
+      verify: "تحقق 🚩",
+      win: "🏆 اختراق ناجح! تم التحقق من العلم السري (+250 جوهرة)!",
+      fail: "❌ العلم غير صحيح! حلّل المخرجات واستخرج العلم بدقة.",
+      m1_t: "01: استطلاع الشبكة وكسر الدخول (FREE)",
+      m1_b: "🎯 المهمة: افحص منافذ الخادم (10.10.14.8)، اكتشف المسارات المخفية بأداة gobuster، ثم اكسر كلمة مرور SSH عبر hydra.",
+      m1_h: "التسلسل: nmap -sV 10.10.14.8 -> gobuster dir -u http://10.10.14.8 -> hydra -l root -P rockyou.txt ssh://10.10.14.8",
+      m2_t: "02: حقن قواعد البيانات وفك التشفير (FREE)",
+      m2_b: "🎯 المهمة: استخرج قواعد البيانات عبر sqlmap من الرابط المصاب، اقرأ ملف التشفير، ثم فك تشفيره بـ base64.",
+      m2_h: "التسلسل: sqlmap -u http://target/login.php --dbs -> cat dump.b64 -> base64 -d dump.b64",
+      m3_t: "03: تصعيد الصلاحيات إلى Root (🔒 PRO)",
+      m3_b: "🎯 المهمة: ابحث عن ملفات SUID القابلة للاستغلال، استغل ثغرة النواة، واقرأ علم المدير في /root/flag.txt.",
+      m3_h: "التسلسل: find / -perm -4000 2>/dev/null -> ./exploit_kernel --root -> cat /root/flag.txt"
+    },
+    en: {
+      btn: "🐉 Pro CTF Labs",
+      title: "🐉 Advanced Kali Penetration Lab — Hardcore Mode",
+      hintBtn: "💡 Encrypted Hint (-30 Gems)",
+      run: "RUN ↵",
+      flagPh: "Submit extracted flag: FLAG{...}",
+      verify: "Verify 🚩",
+      win: "🏆 PWNED! Secret Flag Verified (+250 Gems)!",
+      fail: "❌ Invalid Flag! Analyze terminal output carefully.",
+      m1_t: "01: Recon & SSH Brute-Force (FREE)",
+      m1_b: "🎯 Objective: Enumerate services on 10.10.14.8, discover hidden directories with gobuster, and crack SSH credentials with hydra.",
+      m1_h: "Chain: nmap -sV 10.10.14.8 -> gobuster dir -u http://10.10.14.8 -> hydra -l root -P rockyou.txt ssh://10.10.14.8",
+      m2_t: "02: SQL Injection & Base64 Decoding (FREE)",
+      m2_b: "🎯 Objective: Dump databases via sqlmap, inspect the stolen hash file, and decode the Base64 payload.",
+      m2_h: "Chain: sqlmap -u http://target/login.php --dbs -> cat dump.b64 -> base64 -d dump.b64",
+      m3_t: "03: Kernel Privilege Escalation (🔒 PRO)",
+      m3_b: "🎯 Objective: Hunt SUID binaries, trigger privilege escalation, and read /root/flag.txt.",
+      m3_h: "Chain: find / -perm -4000 2>/dev/null -> ./exploit_kernel --root -> cat /root/flag.txt"
+    },
+    fr: {
+      btn: "🐉 Labos CTF Pro",
+      title: "🐉 Laboratoire Kali Avancé — Mode Hardcore",
+      hintBtn: "💡 Indice (-30 Gemmes)",
+      run: "EXÉCUTER ↵",
+      flagPh: "Entrez le drapeau : FLAG{...}",
+      verify: "Vérifier 🚩",
+      win: "🏆 Intrusion réussie ! Drapeau validé (+250 Gemmes) !",
+      fail: "❌ Drapeau invalide ! Analysez la sortie du terminal.",
+      m1_t: "01: Reconnaissance & Force Brute SSH (FREE)",
+      m1_b: "🎯 Objectif : Scannez 10.10.14.8, trouvez les dossiers cachés avec gobuster, puis craquez SSH avec hydra.",
+      m1_h: "Chaîne : nmap -sV 10.10.14.8 -> gobuster dir -u http://10.10.14.8 -> hydra -l root -P rockyou.txt ssh://10.10.14.8",
+      m2_t: "02: Injection SQL & Décodage Base64 (FREE)",
+      m2_b: "🎯 Objectif : Extrayez les bases via sqlmap, lisez dump.b64, puis décodez-le avec base64.",
+      m2_h: "Chaîne : sqlmap -u http://target/login.php --dbs -> cat dump.b64 -> base64 -d dump.b64",
+      m3_t: "03: Élévation de Privilèges Root (🔒 PRO)",
+      m3_b: "🎯 Objectif : Cherchez les binaires SUID, exploitez le noyau et lisez /root/flag.txt.",
+      m3_h: "Chaîne : find / -perm -4000 2>/dev/null -> ./exploit_kernel --root -> cat /root/flag.txt"
+    },
+    es: {
+      btn: "🐉 Laboratorios CTF Pro",
+      title: "🐉 Laboratorio Kali Avanzado — Modo Experto",
+      hintBtn: "💡 Pista (-30 Gemas)",
+      run: "EJECUTAR ↵",
+      flagPh: "Ingresa la bandera: FLAG{...}",
+      verify: "Verificar 🚩",
+      win: "🏆 ¡Sistema comprometido! Bandera verificada (+250 Gemas)!",
+      fail: "❌ Bandera incorrecta. Revisa la salida de la terminal.",
+      m1_t: "01: Reconocimiento y Fuerza Bruta SSH (FREE)",
+      m1_b: "🎯 Objetivo: Escanea 10.10.14.8, descubre rutas con gobuster y rompe SSH con hydra.",
+      m1_h: "Cadena: nmap -sV 10.10.14.8 -> gobuster dir -u http://10.10.14.8 -> hydra -l root -P rockyou.txt ssh://10.10.14.8",
+      m2_t: "02: Inyección SQL y Decodificación Base64 (FREE)",
+      m2_b: "🎯 Objetivo: Extrae bases con sqlmap, lee dump.b64 y decodifícalo con base64.",
+      m2_h: "Cadena: sqlmap -u http://target/login.php --dbs -> cat dump.b64 -> base64 -d dump.b64",
+      m3_t: "03: Escalada de Privilegios Root (🔒 PRO)",
+      m3_b: "🎯 Objetivo: Busca binarios SUID, explota el kernel y lee /root/flag.txt.",
+      m3_h: "Cadena: find / -perm -4000 2>/dev/null -> ./exploit_kernel --root -> cat /root/flag.txt"
+    },
+    ru: {
+      btn: "🐉 Профи CTF Лаб",
+      title: "🐉 Продвинутая лаборатория Kali — Хардкор",
+      hintBtn: "💡 Подсказка (-30)",
+      run: "ПУСК ↵",
+      flagPh: "Введите флаг: FLAG{...}",
+      verify: "Проверить 🚩",
+      win: "🏆 Взлом успешен! Флаг подтвержден (+250)!",
+      fail: "❌ Неверный флаг! Изучите вывод терминала.",
+      m1_t: "01: Разведка и взлом SSH (FREE)",
+      m1_b: "🎯 Цель: Просканируйте 10.10.14.8 (nmap), найдите пути (gobuster) и взломайте SSH (hydra).",
+      m1_h: "Цепочка: nmap -sV 10.10.14.8 -> gobuster dir -u http://10.10.14.8 -> hydra -l root -P rockyou.txt ssh://10.10.14.8",
+      m2_t: "02: SQL-инъекция и Base64 (FREE)",
+      m2_b: "🎯 Цель: Дамп БД через sqlmap, чтение dump.b64 и декодирование base64.",
+      m2_h: "Цепочка: sqlmap -u http://target/login.php --dbs -> cat dump.b64 -> base64 -d dump.b64",
+      m3_t: "03: Повышение прав до Root (🔒 PRO)",
+      m3_b: "🎯 Цель: Найдите SUID-файлы, используйте эксплойт ядра и прочитайте /root/flag.txt.",
+      m3_h: "Цепочка: find / -perm -4000 2>/dev/null -> ./exploit_kernel --root -> cat /root/flag.txt"
+    },
+    zh: {
+      btn: "🐉 专家级 CTF 实验室",
+      title: "🐉 Kali 高级渗透实验室 — 专家硬核模式",
+      hintBtn: "💡 加密提示 (-30 宝石)",
+      run: "执行 ↵",
+      flagPh: "输入提取的 Flag: FLAG{...}",
+      verify: "验证 🚩",
+      win: "🏆 渗透成功！Flag 验证通过 (+250 宝石)！",
+      fail: "❌ Flag 错误！请仔细分析终端输出。",
+      m1_t: "01: 网络侦察与 SSH 爆破 (FREE)",
+      m1_b: "🎯 目标：使用 nmap 扫描 10.10.14.8，用 gobuster 爆破目录，再用 hydra 破解 SSH。",
+      m1_h: "命令链: nmap -sV 10.10.14.8 -> gobuster dir -u http://10.10.14.8 -> hydra -l root -P rockyou.txt ssh://10.10.14.8",
+      m2_t: "02: SQL 注入与 Base64 解码 (FREE)",
+      m2_b: "🎯 目标：使用 sqlmap 脱库，查看 dump.b64 并使用 base64 解码。",
+      m2_h: "命令链: sqlmap -u http://target/login.php --dbs -> cat dump.b64 -> base64 -d dump.b64",
+      m3_t: "03: Linux 内核提权至 Root (🔒 PRO)",
+      m3_b: "🎯 目标：查找 SUID 文件，运行内核提权脚本并读取 /root/flag.txt。",
+      m3_h: "命令链: find / -perm -4000 2>/dev/null -> ./exploit_kernel --root -> cat /root/flag.txt"
+    }
+  };
+
+  const HARDCORE_MISSIONS = [
     {
-      id: "m1",
-      title: "المهمة 01: استكشاف النظام وتثبيت أداة الفحص (FREE)",
       isPro: false,
-      brief: "🎯 الهدف: ادخل إلى مجلد النظام المخفي (.vault)، ثبّت أداة (kali-scanner)، ثم افحص ملف الهدف لاستخراج العلم السري (FLAG).",
-      hint: "💡 التلميح: اكتب بالترتيب: ls -la ثم cd .vault ثم sudo apt install kali-scanner ثم kali-scanner target.bin",
-      flag: "FLAG{KALI_ROOT_ACCESS_01}",
+      flag: "FLAG{HYDRA_SSH_PWNED_2026}",
       steps: [
-        { cmd: "ls -la", out: "drwxr-xr-x  .vault\n-rw-r--r--  readme.txt\n-rwx------  system.sys" },
-        { cmd: "cd .vault", out: "root@kali:~/.vault# تم الدخول إلى المجلد المخفي بنجاح." },
-        { cmd: "sudo apt install kali-scanner", out: "Reading package lists... Done\nUnpacking kali-scanner (2.4.1)...\nSetting up kali-scanner... [██████████] 100% Installed!" },
-        { cmd: "kali-scanner target.bin", out: "[+] Scanning binary payload...\n[!] SECRET FOUND: FLAG{KALI_ROOT_ACCESS_01}" }
+        { cmd: "nmap -sV 10.10.14.8", out: "PORT   STATE SERVICE VERSION\n22/tcp open  ssh     OpenSSH 8.9p1\n80/tcp open  http    Apache 2.4.52" },
+        { cmd: "gobuster dir -u http://10.10.14.8", out: "/admin (Status: 403)\n/backup_keys (Status: 200) -> Found user: root" },
+        { cmd: "hydra -l root -P rockyou.txt ssh://10.10.14.8", out: "[22][ssh] host: 10.10.14.8   login: root   password: FLAG{HYDRA_SSH_PWNED_2026}" }
       ]
     },
     {
-      id: "m2",
-      title: "المهمة 02: تتبع الشبكة واعتراض الحزم (FREE)",
       isPro: false,
-      brief: "🎯 الهدف: افحص منافذ الخادم (10.10.14.8)، شغّل أداة اعتراض الشبكة، واقرأ رسالة الهاكر المخفية.",
-      hint: "💡 التلميح: استخدم nmap 10.10.14.8 ثم sudo apt install net-sniffer ثم net-sniffer --capture",
-      flag: "FLAG{PACKET_HUNTER_99}",
+      flag: "FLAG{SQLMAP_BASE64_DECODED}",
       steps: [
-        { cmd: "nmap 10.10.14.8", out: "PORT     STATE SERVICE\n22/tcp   open  ssh\n8080/tcp open  http-proxy" },
-        { cmd: "sudo apt install net-sniffer", out: "Downloading net-sniffer... [██████████] 100% Ready!" },
-        { cmd: "net-sniffer --capture", out: "[+] Intercepted HTTP Header:\nX-Secret-Flag: FLAG{PACKET_HUNTER_99}" }
+        { cmd: "sqlmap -u http://target/login.php --dbs", out: "[*] available databases [2]:\n[*] information_schema\n[*] core_vault_db -> Dumped to dump.b64" },
+        { cmd: "cat dump.b64", out: "RkxBR3tTUUxNQVBfQkFTRTY0X0RFQ09ERUR9" },
+        { cmd: "base64 -d dump.b64", out: "FLAG{SQLMAP_BASE64_DECODED}" }
       ]
     },
     {
-      id: "m3",
-      title: "المهمة 03: كسر التشفير واستعادة القاعدة (🔒 PRO)",
       isPro: true,
-      brief: "🎯 الهدف: فك تشفير ملف (shadow.hash) باستخدام أداة john-cracker لاستخراج مفتاح المدير.",
-      hint: "💡 التلميح: اكتب sudo apt install john-cracker ثم john-cracker --wordlist shadow.hash",
-      flag: "FLAG{CIPHER_BREAKER_PRO}",
+      flag: "FLAG{ROOT_KERNEL_OVERLORD}",
       steps: [
-        { cmd: "ls", out: "shadow.hash   config.bak" },
-        { cmd: "sudo apt install john-cracker", out: "Installing john-cracker... [██████████] 100% Done!" },
-        { cmd: "john-cracker --wordlist shadow.hash", out: "[+] Cracked Hash (admin): FLAG{CIPHER_BREAKER_PRO}" }
+        { cmd: "find / -perm -4000 2>/dev/null", out: "/usr/bin/passwd\n/opt/vuln_service/exploit_kernel (SUID ROOT!)" },
+        { cmd: "./exploit_kernel --root", out: "[+] Escalating privileges... uid=0(root) gid=0(root)!" },
+        { cmd: "cat /root/flag.txt", out: "FLAG{ROOT_KERNEL_OVERLORD}" }
       ]
     }
   ];
 
-  let currentMissionIdx = 0;
-  let currentStepIdx = 0;
+  let mIdx = 0, sIdx = 0;
 
-  function injectProCtfLauncher() {
+  // إزالة أزرار النسخ الجاهزة من التيرمينال الرئيسي ليكون للمحترفين فقط
+  function enforceHardcoreMode() {
+    document.querySelectorAll('.copy-cmd-btn, button[onclick*="copyCommand"]').forEach(el => el.remove());
+    const btn = document.getElementById('openKaliCtfBtn');
+    const lang = typeof currentLang !== 'undefined' && CTF_I18N[currentLang] ? currentLang : 'ar';
+    if (btn) btn.innerHTML = CTF_I18N[lang].btn;
+  }
+
+  function setupHardcoreLauncher() {
     const nav = document.querySelector('.top-controls') || document.querySelector('header');
     if (nav && !document.getElementById('openKaliCtfBtn')) {
       const btn = document.createElement('button');
       btn.id = 'openKaliCtfBtn';
       btn.className = 'cyber-btn';
-      btn.style.cssText = "background:linear-gradient(135deg,#10b981,#059669); color:#020617; font-weight:900; border:none; box-shadow:0 0 18px rgba(16,185,129,0.5);";
-      btn.innerHTML = "🐉 مختبر مهام كالي (CTF Labs)";
-      btn.onclick = openKaliCtfModal;
+      btn.style.cssText = "background:linear-gradient(135deg,#10b981,#059669); color:#020617; font-weight:900; border:none;";
+      btn.onclick = () => {
+        let m = document.getElementById('kaliCtfModal');
+        if (!m) {
+          m = document.createElement('div');
+          m.id = 'kaliCtfModal';
+          m.style.cssText = "position:fixed; inset:0; z-index:10001; background:rgba(2,6,23,0.96); backdrop-filter:blur(14px); display:flex; align-items:center; justify-content:center; padding:12px;";
+          document.body.appendChild(m);
+        }
+        m.style.display = 'flex';
+        drawHardcoreUI();
+      };
       nav.appendChild(btn);
     }
+    enforceHardcoreMode();
   }
 
-  window.openKaliCtfModal = function() {
-    let m = document.getElementById('kaliCtfModal');
-    if (!m) {
-      m = document.createElement('div');
-      m.id = 'kaliCtfModal';
-      m.style.cssText = "position:fixed; inset:0; z-index:10001; background:rgba(2,6,23,0.96); backdrop-filter:blur(14px); display:flex; align-items:center; justify-content:center; padding:12px; overflow-y:auto;";
-      document.body.appendChild(m);
-    }
-    m.style.display = 'flex';
-    renderCtfMission();
-  };
-
-  function renderCtfMission() {
+  function drawHardcoreUI() {
     const m = document.getElementById('kaliCtfModal');
-    const mission = KALI_MISSIONS[currentMissionIdx];
-    const quickBtns = ["ls -la", "cd .vault", "nmap 10.10.14.8", "sudo apt install ", "kali-scanner target.bin", "net-sniffer --capture"];
+    const lang = typeof currentLang !== 'undefined' && CTF_I18N[currentLang] ? currentLang : 'ar';
+    const t = CTF_I18N[lang];
+    const titles = [t.m1_t, t.m2_t, t.m3_t];
+    const briefs = [t.m1_b, t.m2_b, t.m3_b];
+    const hints = [t.m1_h, t.m2_h, t.m3_h];
 
     m.innerHTML = `
-      <div style="background:#0b1120; border:2px solid #10b981; border-radius:20px; max-width:760px; width:100%; padding:20px; color:#f8fafc; font-family:'Cairo',sans-serif;">
+      <div style="background:#0b1120; border:2px solid #10b981; border-radius:20px; max-width:780px; width:100%; padding:20px; color:#f8fafc; direction:${lang==='ar'?'rtl':'ltr'};">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h2 style="margin:0; color:#34d399; font-size:1.15rem;">🐉 محاكي مهام Kali Linux الحقيقية</h2>
+          <h2 style="margin:0; color:#34d399; font-size:1.15rem;">${t.title}</h2>
           <button onclick="document.getElementById('kaliCtfModal').style.display='none'" style="background:#ef4444; color:#fff; border:none; border-radius:8px; padding:5px 12px; cursor:pointer; font-weight:bold;">✕</button>
         </div>
-
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-          ${KALI_MISSIONS.map((ms, idx) => `
-            <button onclick="switchCtfMission(${idx})" style="padding:6px 12px; border-radius:10px; border:1px solid ${idx===currentMissionIdx?'#10b981':'#334155'}; background:${idx===currentMissionIdx?'rgba(16,185,129,0.2)':'#0f172a'}; color:#f8fafc; cursor:pointer; font-size:0.82rem; font-weight:bold;">
-              ${ms.title}
+          ${titles.map((title, i) => `
+            <button onclick="selectHardcoreM(${i})" style="padding:6px 12px; border-radius:10px; border:1px solid ${i===mIdx?'#10b981':'#334155'}; background:${i===mIdx?'rgba(16,185,129,0.2)':'#0f172a'}; color:#f8fafc; cursor:pointer; font-size:0.82rem; font-weight:bold;">
+              ${title}
             </button>
           `).join('')}
         </div>
-
-        <div style="background:#1e293b; padding:12px; border-radius:12px; margin-bottom:10px; font-size:0.9rem; border-right:4px solid #38bdf8;">
-          ${mission.brief}
+        <div style="background:#1e293b; padding:12px; border-radius:12px; margin-bottom:10px; font-size:0.9rem; border-inline-start:4px solid #ef4444;">
+          ${briefs[mIdx]}
           <div style="margin-top:8px;">
-            <button onclick="buyCtfHint()" style="background:#f59e0b; color:#000; border:none; border-radius:8px; padding:4px 10px; font-size:0.78rem; font-weight:800; cursor:pointer;">💡 طلب تلميح (-20 جوهرة)</button>
-            <span id="ctfHintBox" style="color:#fde047; font-size:0.82rem; margin-inline-start:8px;"></span>
+            <button onclick="document.getElementById('hcHint').textContent='${hints[mIdx]}'" style="background:#f59e0b; color:#000; border:none; border-radius:8px; padding:4px 10px; font-size:0.78rem; font-weight:800; cursor:pointer;">${t.hintBtn}</button>
+            <span id="hcHint" style="color:#fde047; font-size:0.8rem; margin-inline-start:8px; font-family:monospace; direction:ltr;"></span>
           </div>
         </div>
-
-        <div id="ctfTerminalScreen" style="background:#020617; border:1px solid #334155; border-radius:12px; padding:14px; height:210px; overflow-y:auto; font-family:monospace; font-size:0.86rem; color:#10b981; direction:ltr; text-align:left; margin-bottom:10px; white-space:pre-wrap;">root@kali:~# Welcome to Kali Linux Simulator. Type 'help' or start your mission steps...</div>
-
-        <!-- أزرار أوامر سريعة للهاتف -->
-        <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:8px; direction:ltr;">
-          ${quickBtns.map(cmd => `
-            <button onclick="fillCtfCmd('${cmd}')" style="background:#1e293b; color:#38bdf8; border:1px solid #334155; border-radius:8px; padding:5px 10px; font-family:monospace; font-size:0.78rem; white-space:nowrap; cursor:pointer;">${cmd}</button>
-          `).join('')}
+        <div id="hcTerm" style="background:#020617; border:1px solid #334155; border-radius:12px; padding:14px; height:220px; overflow-y:auto; font-family:monospace; font-size:0.86rem; color:#10b981; direction:ltr; text-align:left; margin-bottom:10px; white-space:pre-wrap;">root@kali-pro:~# Hardcore environment initialized. Execute your exploit chain...</div>
+        <div style="display:flex; gap:8px; direction:ltr; margin-bottom:12px;">
+          <input id="hcInput" type="text" placeholder="root@kali-pro:~# " style="flex:1; background:#020617; border:1px solid #10b981; color:#fff; padding:10px; border-radius:10px; font-family:monospace;">
+          <button onclick="execHardcoreCmd()" style="background:#10b981; color:#000; border:none; border-radius:10px; padding:0 18px; font-weight:900; cursor:pointer;">${t.run}</button>
         </div>
-
-        <div style="display:flex; gap:8px; direction:ltr; margin-bottom:14px;">
-          <input id="ctfCmdInput" type="text" placeholder="root@kali:~# اكتب أمر لينكس هنا..." style="flex:1; background:#020617; border:1px solid #10b981; color:#fff; padding:10px; border-radius:10px; font-family:monospace;">
-          <button onclick="runCtfCommand()" style="background:#10b981; color:#000; border:none; border-radius:10px; padding:0 18px; font-weight:900; cursor:pointer;">RUN ↵</button>
-        </div>
-
         <div style="display:flex; gap:8px; align-items:center; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.4); padding:10px; border-radius:12px;">
-          <input id="ctfFlagInput" type="text" placeholder="أدخل العلم المستخرج هنا: FLAG{...}" style="flex:1; background:#020617; border:1px solid #f59e0b; color:#fde047; padding:8px; border-radius:8px; font-family:monospace; direction:ltr;">
-          <button onclick="submitCtfFlag()" style="background:linear-gradient(90deg,#f59e0b,#eab308); color:#000; border:none; border-radius:8px; padding:8px 16px; font-weight:900; cursor:pointer;">تحقق من العلم 🚩</button>
+          <input id="hcFlag" type="text" placeholder="${t.flagPh}" style="flex:1; background:#020617; border:1px solid #f59e0b; color:#fde047; padding:8px; border-radius:8px; font-family:monospace; direction:ltr;">
+          <button onclick="checkHardcoreFlag()" style="background:linear-gradient(90deg,#f59e0b,#eab308); color:#000; border:none; border-radius:8px; padding:8px 16px; font-weight:900; cursor:pointer;">${t.verify}</button>
         </div>
       </div>
     `;
-
-    document.getElementById('ctfCmdInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') runCtfCommand();
-    });
+    document.getElementById('hcInput').addEventListener('keydown', e => { if (e.key === 'Enter') execHardcoreCmd(); });
   }
 
-  window.switchCtfMission = function(idx) {
-    const target = KALI_MISSIONS[idx];
-    const unlocked = localStorage.getItem('kali_pro_unlocked') === 'true';
-    if (target.isPro && !unlocked) {
+  window.selectHardcoreM = function(i) {
+    if (HARDCORE_MISSIONS[i].isPro && localStorage.getItem('kali_pro_unlocked') !== 'true') {
       if (typeof openProUpgradeModal === 'function') openProUpgradeModal();
-      else alert("🔒 هذه المهمة مخصصة للعضوية الاحترافية PRO ($9.99 / 1200 دج)!");
       return;
     }
-    currentMissionIdx = idx;
-    currentStepIdx = 0;
-    renderCtfMission();
+    mIdx = i; sIdx = 0; drawHardcoreUI();
   };
 
-  window.fillCtfCmd = function(txt) {
-    const inp = document.getElementById('ctfCmdInput');
-    if (inp) { inp.value = txt; inp.focus(); }
-  };
-
-  window.buyCtfHint = function() {
-    const mission = KALI_MISSIONS[currentMissionIdx];
-    const box = document.getElementById('ctfHintBox');
-    if (typeof gems !== 'undefined' && gems >= 20) {
-      gems -= 20;
-      if (typeof updateStats === 'function') updateStats();
-      box.textContent = mission.hint;
-    } else {
-      box.textContent = mission.hint;
-    }
-  };
-
-  window.runCtfCommand = function() {
-    const inp = document.getElementById('ctfCmdInput');
-    const scr = document.getElementById('ctfTerminalScreen');
+  window.execHardcoreCmd = function() {
+    const inp = document.getElementById('hcInput');
+    const scr = document.getElementById('hcTerm');
     const val = inp.value.trim();
     if (!val) return;
     inp.value = "";
-    scr.textContent += `\n\nroot@kali:~# ${val}`;
-
-    const mission = KALI_MISSIONS[currentMissionIdx];
-    const expected = mission.steps[currentStepIdx];
-
-    if (val.toLowerCase() === 'help') {
-      scr.textContent += `\nAvailable tools: ls -la, cd, nmap, sudo apt install <tool>, clear`;
-    } else if (val.toLowerCase() === 'clear') {
-      scr.textContent = "root@kali:~#";
-    } else if (expected && val.toLowerCase() === expected.cmd.toLowerCase()) {
-      scr.textContent += `\n${expected.out}`;
-      currentStepIdx++;
+    scr.textContent += `\n\nroot@kali-pro:~# ${val}`;
+    const step = HARDCORE_MISSIONS[mIdx].steps[sIdx];
+    if (val === 'clear') { scr.textContent = "root@kali-pro:~#"; }
+    else if (step && val.toLowerCase() === step.cmd.toLowerCase()) {
+      scr.textContent += `\n${step.out}`;
+      sIdx++;
     } else {
-      scr.textContent += `\nbash: '${val}' — أمر غير صحيح لهذه الخطوة أو ينقصه معامل. اضغط على 'طلب تلميح' إذا احتجت مساعدة!`;
+      scr.textContent += `\nbash: command rejected or wrong syntax/flags for current stage.`;
     }
     scr.scrollTop = scr.scrollHeight;
   };
 
-  window.submitCtfFlag = function() {
-    const val = (document.getElementById('ctfFlagInput')?.value || "").trim();
-    const mission = KALI_MISSIONS[currentMissionIdx];
-    if (val === mission.flag) {
-      if (typeof gems !== 'undefined') { gems += 200; if (typeof updateStats === 'function') updateStats(); }
-      alert("🏆 مذهل! تم التحقق من العلم السري بنجاح وإضافة +200 جوهرة لرصيدك!");
+  window.checkHardcoreFlag = function() {
+    const lang = typeof currentLang !== 'undefined' && CTF_I18N[currentLang] ? currentLang : 'ar';
+    const val = (document.getElementById('hcFlag')?.value || "").trim();
+    if (val === HARDCORE_MISSIONS[mIdx].flag) {
+      if (typeof gems !== 'undefined') { gems += 250; if (typeof updateStats === 'function') updateStats(); }
+      alert(CTF_I18N[lang].win);
     } else {
-      alert("❌ العلم غير صحيح! نفّذ خطوات المهمة داخل التيرمينال لاستخراج الكود الكامل بصيغة FLAG{...}");
+      alert(CTF_I18N[lang].fail);
     }
   };
 
-  window.addEventListener('DOMContentLoaded', injectProCtfLauncher);
-  setTimeout(injectProCtfLauncher, 700);
+  setInterval(setupHardcoreLauncher, 800);
 })();
